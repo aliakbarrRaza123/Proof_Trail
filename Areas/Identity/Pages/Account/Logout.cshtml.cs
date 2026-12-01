@@ -8,5 +8,5 @@ namespace ProofTrail.Areas.Identity.Pages.Account;
 public class LogoutModel(SignInManager<ApplicationUser> signIn) : PageModel
 {
     public IActionResult OnGet() => Page();
-    public async Task<IActionResult> OnPostAsync() { await signIn.SignOutAsync(); return RedirectToAction("Index", "Home", new { area = "" }); }
+    public async Task<IActionResult> OnPostAsync() { HttpContext.Session.Clear(); await signIn.SignOutAsync(); return RedirectToAction("Index", "Home", new { area = "" }); }
 }

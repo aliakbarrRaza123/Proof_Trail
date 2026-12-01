@@ -1,6 +1,7 @@
 @model VerifyCredentialViewModel
 @{ ViewData["Title"] = "Verify a credential"; }
-<div class="container py-5" style="max-width:760px">
+<div class="container py-5">
+<div class="narrow">
     <partial name="_BackLink" />
     <h2>Verify a credential</h2>
     <p>Enter a credential ID to look up its issuance record. No login needed.</p>
@@ -21,6 +22,7 @@
             <partial name="_LookupResult" model="Model" />
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

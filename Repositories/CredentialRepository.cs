@@ -19,7 +19,7 @@ public class CredentialRepository(SqlDatabase database) : ICredentialRepository
                   SELECT 1 FROM dbo.AspNetUserRoles ur JOIN dbo.AspNetRoles r ON r.Id = ur.RoleId
                   WHERE ur.UserId = u.Id AND r.NormalizedName = 'HOLDER'
               )
-            """, new { id, issuerUserId, normalizedHolderEmail, title, approved = ApprovalStatus.Approved }) == 1;
+            """, new { id, issuerUserId, normalizedHolderEmail, title, approved = ApprovalStatus.Approved }, database.Transaction) == 1;
 
     public async Task<List<CredentialListItem>> GetForIssuerAsync(string issuerUserId) =>
         (await (await database.OpenAsync()).QueryAsync<CredentialListItem>("""

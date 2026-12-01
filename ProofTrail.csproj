@@ -10,5 +10,8 @@
     <PackageReference Include="Dapper" Version="2.1.89" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <EmbeddedResource Include="Data/Schema.sql" />
+    <Compile Remove="Checks/**/*.cs" />
+    <Content Remove="Checks/**" />
+    <None Remove="Checks/**" />
   </ItemGroup>
 </Project>

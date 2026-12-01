@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ProofTrail.Models;
+using ProofTrail.Data;
+using ProofTrail.Services;
 using ProofTrail.Repositories;
 using ProofTrail.ViewModels;
 
@@ -12,7 +14,7 @@ namespace ProofTrail.Controllers;
 public class IssuerController(
     IInstitutionRepository institutions,
     ICredentialRepository credentials,
-    UserManager<ApplicationUser> users) : Controller
+    UserManager<ApplicationUser> users, SqlDatabase database, INotificationService notifications) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -67,8 +69,24 @@ public class IssuerController(
         {
             var id = Guid.NewGuid();
             var holderEmail = users.NormalizeEmail(input.HolderEmail.Trim())!;
-            if (await credentials.IssueAsync(id, userId, holderEmail, input.Title.Trim()))
+            string? recipient = null;
+            await database.BeginAsync();
+            try
             {
+                if (await credentials.IssueAsync(id, userId, holderEmail, input.Title.Trim()))
+                {
+                    var holder = await users.FindByEmailAsync(input.HolderEmail.Trim())
+                        ?? throw new InvalidOperationException("Holder no longer exists.");
+                    recipient = holder.Id;
+                    await notifications.QueueAsync(recipient, "New credential issued",
+                        $"{institution.Name} issued {input.Title.Trim()} to you.", "/Holder/Index");
+                    await database.CommitAsync();
+                }
+            }
+            finally { await database.RollbackAsync(); }
+            if (recipient != null)
+            {
+                await notifications.PublishAsync([recipient]);
                 TempData["Success"] = "Credential issued.";
                 return RedirectToAction(nameof(Index));
             }

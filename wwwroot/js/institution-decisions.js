@@ -16,7 +16,8 @@ $(function () {
 
         $.post(form.attr('action'), data, null, 'json')
             .done(function (result) {
-                form.closest('tr').find('.institution-status').text(result.status);
+                form.closest('tr').find('.institution-status').text(result.status)
+                    .attr('class', 'institution-status status-pill status-' + String(result.status).toLowerCase());
                 form.remove();
             })
             .fail(function (response) {

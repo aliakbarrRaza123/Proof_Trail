@@ -1,8 +1,18 @@
+@{
+    var routes = ViewContext.ActionDescriptor.RouteValues;
+    routes.TryGetValue("controller", out var ctl);
+    routes.TryGetValue("action", out var act);
+    routes.TryGetValue("page", out var pg);
+    var onDashboard = (ctl == "Home" && act == "Dashboard") || ctl == "Admin" || ctl == "Issuer" || ctl == "Holder";
+    var onProfile = ctl == "Profile";
+    var onLogin = pg == "/Account/Login";
+    var onRegister = pg == "/Account/Register";
+}
 @if (User.Identity?.IsAuthenticated == true) {
-<li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
-<li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a></li>
+<li class="nav-item"><a class="nav-link@(onDashboard ? " active" : "")" aria-current="@(onDashboard ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
+<li class="nav-item"><a class="nav-link@(onProfile ? " active" : "")" aria-current="@(onProfile ? "page" : null)" asp-area="" asp-controller="Profile" asp-action="Index">Profile</a></li>
 <li class="nav-item"><form asp-area="Identity" asp-page="/Account/Logout" method="post"><button class="nav-link btn btn-link" type="submit">Log out</button></form></li>
 } else {
-<li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
-<li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Sign up</a></li>
+<li class="nav-item"><a class="nav-link@(onLogin ? " active" : "")" aria-current="@(onLogin ? "page" : null)" asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
+<li class="nav-item"><a class="nav-link@(onRegister ? " active" : "")" aria-current="@(onRegister ? "page" : null)" asp-area="Identity" asp-page="/Account/Register">Sign up</a></li>
 }

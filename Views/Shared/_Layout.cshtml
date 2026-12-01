@@ -1,3 +1,11 @@
+@{
+    var routes = ViewContext.ActionDescriptor.RouteValues;
+    routes.TryGetValue("controller", out var currentController);
+    routes.TryGetValue("action", out var currentAction);
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var onHome = currentController == "Home" && currentAction == "Index";
+    var onVerify = currentController == "Verify";
+}
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>@ViewData["Title"] | ProofTrail</title>
@@ -5,18 +13,40 @@
 <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head><body>
 <nav class="navbar navbar-expand-md" data-bs-theme="dark"><div class="container">
-<a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">ProofTrail</a>
+<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ProofTrail</a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
 <div class="collapse navbar-collapse" id="mainNav"><ul class="navbar-nav ms-auto align-items-md-center">
-<li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
-<li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Verify" asp-action="Index">Verify a Credential</a></li>
+<li class="nav-item"><a class="nav-link@(onHome ? " active" : "")" aria-current="@(onHome ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+<li class="nav-item"><a class="nav-link@(onVerify ? " active" : "")" aria-current="@(onVerify ? "page" : null)" asp-area="" asp-controller="Verify" asp-action="Index">Verify a Credential</a></li>
+@if (signedIn) {
+<li class="nav-item dropdown" id="notification-bell"
+    data-bell-url="@Url.Action("Bell", "Notifications", new { area = "" })"
+    data-read-url="@Url.Action("MarkRead", "Notifications", new { area = "" })"
+    data-read-all-url="@Url.Action("MarkAllRead", "Notifications", new { area = "" })"
+    data-hub-url="@Url.Content("~/hubs/notifications")">
+    @await Component.InvokeAsync("NotificationBell")
+</li>
+}
 <partial name="_LoginPartial" />
 </ul></div></div></nav>
-@if (TempData["Success"] is string success) { <div class="container mt-3"><div class="alert alert-success" role="status">@success</div></div> }
-@if (TempData["Error"] is string error) { <div class="container mt-3"><div class="alert alert-danger" role="alert">@error</div></div> }
+
+<div class="flash-stack" id="flash-stack">
+@if (TempData["Success"] is string success) { <div class="flash flash-success" role="status" data-autohide="5000"><span>@success</span><button type="button" class="flash-close" aria-label="Dismiss message">&times;</button></div> }
+@if (TempData["Error"] is string error) { <div class="flash flash-error" role="alert" data-autohide="9000"><span>@error</span><button type="button" class="flash-close" aria-label="Dismiss message">&times;</button></div> }
+@if (signedIn) { <div id="notification-status" class="flash flash-info" role="status" hidden><span id="notification-status-text"></span><button type="button" class="flash-close" aria-label="Dismiss message">&times;</button></div> }
+</div>
+@if (signedIn) {
+<form id="notification-antiforgery" hidden>@Html.AntiForgeryToken()</form>
+}
+<div class="page-body">
 @RenderBody()
+</div>
 <footer class="container text-center">ProofTrail - Digital Credential and Skill Verification Platform.</footer>
 <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
+@if (signedIn) {
+<script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+<script src="~/js/notifications.js" asp-append-version="true"></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 </body></html>

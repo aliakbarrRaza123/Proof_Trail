@@ -29,6 +29,7 @@ public class LoginModel(SignInManager<ApplicationUser> signIn, UserManager<Appli
         var user = await users.FindByEmailAsync(Input.Email.Trim());
         var result = user is null ? Microsoft.AspNetCore.Identity.SignInResult.Failed : await signIn.PasswordSignInAsync(user, Input.Password, Input.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded) {
+            HttpContext.Session.Clear();
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
             return RedirectToAction("Dashboard", "Home", new { area = "" });
         }

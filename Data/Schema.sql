@@ -73,3 +73,19 @@ BEGIN
     CREATE INDEX IX_IssuedCredentials_HolderUserId ON dbo.IssuedCredentials(HolderUserId, IssuedAt);
     CREATE INDEX IX_IssuedCredentials_InstitutionId ON dbo.IssuedCredentials(InstitutionId, IssuedAt);
 END;
+
+-- Milestone: durable notifications. Safe to run repeatedly on existing databases.
+IF OBJECT_ID(N'dbo.Notifications', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Notifications (
+        Id int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+        UserId nvarchar(128) NOT NULL REFERENCES dbo.AspNetUsers(Id),
+        Title nvarchar(160) NOT NULL,
+        Message nvarchar(500) NOT NULL,
+        TargetPath nvarchar(300) NOT NULL,
+        IsRead bit NOT NULL DEFAULT 0,
+        CreatedAt datetime2 NOT NULL DEFAULT SYSUTCDATETIME()
+    );
+    CREATE INDEX IX_Notifications_User_Unread_Created
+        ON dbo.Notifications(UserId, IsRead, CreatedAt DESC, Id DESC);
+END;

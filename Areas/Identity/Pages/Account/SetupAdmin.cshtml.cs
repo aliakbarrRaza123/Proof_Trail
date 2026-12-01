@@ -7,11 +7,12 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
 using ProofTrail.Data;
 using ProofTrail.Models;
+using ProofTrail.Services;
 namespace ProofTrail.Areas.Identity.Pages.Account;
 // First-run setup: creates the Admin account once. Disabled as soon as an Admin exists,
 // and only opens on the computer that runs the application (localhost).
 [AllowAnonymous]
-public class SetupAdminModel(UserManager<ApplicationUser> users, SqlDatabase database) : PageModel
+public class SetupAdminModel(UserManager<ApplicationUser> users, SqlDatabase database, IDashboardCountsService countsCache) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
     public class InputModel {
@@ -50,6 +51,7 @@ public class SetupAdminModel(UserManager<ApplicationUser> users, SqlDatabase dat
             var roleResult = await users.AddToRoleAsync(user, Roles.Admin);
             if (!roleResult.Succeeded) { foreach (var e in roleResult.Errors) ModelState.AddModelError("", e.Description); return Page(); }
             await database.CommitAsync();
+            countsCache.Invalidate();
             TempData["Success"] = "Admin account created. Log in to continue.";
             return RedirectToPage("Login");
         }

@@ -2,13 +2,16 @@
 @{ ViewData["Title"] = "Users"; }
 
 <h3 class="mb-3">Registered users</h3>
+<form id="users-search-token" hidden>@Html.AntiForgeryToken()</form>
 <form id="users-search" class="mb-3" method="get" asp-action="Users"
       data-search-url="@Url.Action("SearchUsers", "Admin")">
     <label class="form-label" for="search">Search by name or email</label>
     <div class="input-group">
         <input class="form-control" id="search" name="search" type="search" value="@ViewData["Search"]" maxlength="256" />
         <button class="btn btn-seal" type="submit">Search</button>
+        <button class="btn btn-outline-secondary" type="button" id="clear-search">Clear</button>
     </div>
+    <div class="form-text">Your search is remembered during this session. Clear to show all users.</div>
 </form>
 <p id="users-search-message" class="text-danger" role="status" hidden></p>
 <div id="users-results" aria-live="polite">

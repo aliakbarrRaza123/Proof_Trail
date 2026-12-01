@@ -25,7 +25,7 @@
                         <td>@institution.RegistrationNumber</td>
                         <td>@institution.User.Email</td>
                         <td>@institution.AppliedAt.ToString("dd MMM yyyy")</td>
-                        <td class="institution-status">@institution.Status</td>
+                        <td><span class="institution-status status-pill status-@(institution.Status.ToString().ToLowerInvariant())">@institution.Status</span></td>
                         <td>
                             @if (institution.Status == ApprovalStatus.Pending)
                             {

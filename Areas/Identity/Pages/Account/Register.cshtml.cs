@@ -7,9 +7,10 @@ using Microsoft.Data.SqlClient;
 using ProofTrail.Repositories;
 using ProofTrail.Data;
 using ProofTrail.Models;
+using ProofTrail.Services;
 namespace ProofTrail.Areas.Identity.Pages.Account;
 [AllowAnonymous]
-public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase database, IInstitutionRepository institutions) : PageModel
+public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase database, IInstitutionRepository institutions, INotificationService notifications, IDashboardCountsService countsCache) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
     public class InputModel {
@@ -51,7 +52,11 @@ public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase datab
         var roleResult = await users.AddToRoleAsync(user, Input.Role);
         if (!roleResult.Succeeded) { foreach (var e in roleResult.Errors) ModelState.AddModelError("", e.Description); return Page(); }
         if (Input.Role == Roles.Issuer) await institutions.AddAsync(new() { Name = user.FullName, RegistrationNumber = Input.RegistrationNumber!, OfficialWebsite = Input.OfficialWebsite, UserId = user.Id });
+        var recipients = Input.Role == Roles.Issuer
+            ? await notifications.QueueForAdminsAsync(user.FullName) : new List<string>();
         await database.CommitAsync();
+        countsCache.Invalidate();
+        await notifications.PublishAsync(recipients);
         TempData["Success"] = Input.Role == Roles.Issuer ? "Institution account created. Log in to view your saved institution details." : "Account created. You can now log in.";
         return RedirectToPage("Login");
         }
