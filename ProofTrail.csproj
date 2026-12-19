@@ -9,6 +9,12 @@
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.89" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="QuestPDF" Version="2025.7.4" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <Compile Remove="ProofTrail.Tests/**/*.cs" />
+    <Content Remove="ProofTrail.Tests/**" />
+    <None Remove="ProofTrail.Tests/**" />
     <EmbeddedResource Include="Data/Schema.sql" />
     <Compile Remove="Checks/**/*.cs" />
     <Content Remove="Checks/**" />

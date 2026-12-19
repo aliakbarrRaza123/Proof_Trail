@@ -11,6 +11,7 @@ namespace ProofTrail.Controllers;
 public class HolderController(UserManager<ApplicationUser> users, ICredentialRepository credentials) : Controller
 {
     [HttpGet]
+    [HasPermission(Permissions.View)]
     public async Task<IActionResult> Index()
     {
         var user = await users.GetUserAsync(User);

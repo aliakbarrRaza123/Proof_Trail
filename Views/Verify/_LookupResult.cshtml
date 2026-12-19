@@ -1,17 +1,14 @@
 @model VerifyCredentialViewModel
-@if (Model.Credential is { } credential)
-{
-    <div class="alert alert-info mt-3 mb-0">
-        <strong>Issuance record found</strong>
-        <dl class="row mb-0 mt-2">
-            <dt class="col-sm-4">Credential ID</dt><dd class="col-sm-8 text-break">@credential.Id</dd>
-            <dt class="col-sm-4">Title</dt><dd class="col-sm-8">@credential.Title</dd>
-            <dt class="col-sm-4">Institution</dt><dd class="col-sm-8">@credential.InstitutionName</dd>
-            <dt class="col-sm-4">Issued (UTC)</dt><dd class="col-sm-8">@credential.IssuedAt.ToString("dd MMM yyyy")</dd>
-        </dl>
-    </div>
+@if(Model.Status is {} status) {
+var tone=status==VerificationStatus.Valid ? "valid" : status==VerificationStatus.Revoked ? "revoked" : "invalid";
+<div class="verification-result result-@tone">
+<div class="result-heading"><span class="result-icon">@(status==VerificationStatus.Valid ? "✓" : "!")</span><div><span class="panel-kicker">VERIFICATION RESULT</span><h3>@(status==VerificationStatus.NotFound ? "Not found" : status.ToString())</h3></div></div>
+<p>@(status switch { VerificationStatus.Valid=>"The signed record and its ledger links passed verification.", VerificationStatus.Revoked=>"This credential has been revoked by its issuer.", VerificationStatus.Tampered=>"Integrity checks failed. Do not rely on this credential.", _=>"No credential matches this public reference." })</p>
+@if(Model.Credential is {} c) {
+<dl class="verification-details"><dt>Credential ID</dt><dd>@c.DisplayId</dd><dt>Credential</dt><dd>@c.Title</dd><dt>Issued by</dt><dd>@c.InstitutionName</dd><dt>Awarded to</dt><dd>@c.HolderName</dd><dt>Type / issue date</dt><dd>@c.CredentialType · @c.IssueDate.ToString("dd MMM yyyy")</dd>
+@if(c.RevokedAt!=null) {<dt>Revoked on</dt><dd>@c.RevokedAt.Value.ToString("dd MMM yyyy")</dd><dt>Reason</dt><dd>@(c.RevokedReason??"Unspecified")</dd>}
+</dl><details class="technical-details"><summary>Integrity details</summary><dl><dt>Hash fingerprint</dt><dd><code>@c.Fingerprint</code></dd><dt>Ledger entry</dt><dd>@c.Sequence</dd><dt>Signing key</dt><dd class="text-break">@c.KeyId</dd></dl><p>Credential ledger links checked. A full-chain audit is available to administrators.</p></details>
 }
-else if (Model.Message is not null)
-{
-    <p class="alert alert-warning mt-3 mb-0">@Model.Message</p>
-}
+@if(Model.Reason!=null) {<p class="small mb-0">Check result: @Model.Reason</p>}
+</div>
+} else if(Model.Message!=null) {<p class="alert alert-warning mt-3">@Model.Message</p>}

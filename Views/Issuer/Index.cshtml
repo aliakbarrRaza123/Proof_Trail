@@ -1,74 +1,23 @@
 @model IssuerDashboardViewModel
-@{ ViewData["Title"] = "Issuer dashboard"; }
-<h3 class="mb-3">Issuer dashboard</h3>
-
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="stat"><div class="n">@Model.Credentials.Count</div><div class="small text-muted">Credentials issued</div></div></div>
-    <div class="col-6 col-md-3"><div class="stat"><div class="n n-sm">@Model.Institution.AppliedAt.ToString("dd MMM yyyy")</div><div class="small text-muted">Registered (UTC)</div></div></div>
-    <div class="col-6 col-md-3"><div class="stat"><div class="n n-sm">@Model.Institution.Status</div><div class="small text-muted">Institution status</div></div></div>
-</div>
-
-<div class="panel mb-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="mb-0">@Model.Institution.Name</h5>
-        <a asp-action="Edit" class="btn btn-outline-secondary btn-sm">Edit Profile</a>
-    </div>
-    <dl class="row mb-0">
-        <dt class="col-sm-4">Registration number</dt><dd class="col-sm-8">@Model.Institution.RegistrationNumber</dd>
-        <dt class="col-sm-4">Official website</dt><dd class="col-sm-8">@(Model.Institution.OfficialWebsite ?? "—")</dd>
-        <dt class="col-sm-4">Registered (UTC)</dt><dd class="col-sm-8">@Model.Institution.AppliedAt.ToString("dd MMM yyyy")</dd>
-    </dl>
-</div>
-
-@if (Model.Institution.Status == ApprovalStatus.Approved)
-{
-    <div class="panel mb-4">
-        <h5 class="mb-3">Issue a credential</h5>
-        <form asp-action="Issue" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Issue.HolderEmail" class="form-label"></label>
-                <input asp-for="Issue.HolderEmail" class="form-control" maxlength="256" required />
-                <span asp-validation-for="Issue.HolderEmail" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Issue.Title" class="form-label"></label>
-                <input asp-for="Issue.Title" class="form-control" maxlength="160" required />
-                <span asp-validation-for="Issue.Title" class="text-danger"></span>
-            </div>
-            <button class="btn btn-seal" type="submit">Issue credential</button>
-        </form>
-    </div>
-}
-else if (Model.Institution.Status == ApprovalStatus.Pending)
-{
-    <p class="alert alert-info">An Admin must approve your institution before you can issue credentials.</p>
-}
-else
-{
-    <p class="alert alert-warning">This application was rejected. Issuing is unavailable.</p>
-}
-
-<div class="panel">
-    <h5 class="mb-3">Issued credentials</h5>
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>Credential ID</th><th>Student</th><th>Title</th><th>Issued (UTC)</th></tr></thead>
-            <tbody>
-                @foreach (var credential in Model.Credentials)
-                {
-                    <tr>
-                        <td><a asp-controller="Verify" asp-action="Index" asp-route-id="@credential.Id">@credential.Id</a></td>
-                        <td>@credential.HolderName</td>
-                        <td>@credential.Title</td>
-                        <td>@credential.IssuedAt.ToString("dd MMM yyyy")</td>
-                    </tr>
-                }
-                @if (Model.Credentials.Count == 0)
-                {
-                    <tr><td colspan="4" class="text-muted">No credentials issued yet.</td></tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
+@{ ViewData["Title"]="Institution workspace"; }
+<div class="page-heading"><div><p class="eyebrow">Institution workspace</p><h1>@Model.Institution.Name</h1><p>Recognise achievement. Issue proof that can be verified.</p></div><a asp-action="Edit" class="btn btn-outline-secondary">Edit institution ↗</a></div>
+<div class="row g-3 mb-4"><div class="col-md-4"><div class="stat"><span class="stat-label">@(string.IsNullOrWhiteSpace(Model.Search)?"Credentials issued":"Matching credentials")</span><div class="n">@Model.Total</div><small>Signed records in your workspace</small></div></div><div class="col-md-4"><div class="stat"><span class="stat-label">Institution status</span><div class="n n-sm">@Model.Institution.Status</div><small>Registration @Model.Institution.RegistrationNumber</small></div></div><div class="col-md-4"><div class="stat"><span class="stat-label">Registered</span><div class="n n-sm">@Model.Institution.AppliedAt.ToString("dd MMM yyyy")</div><small>@(Model.Institution.OfficialWebsite??"Institution profile")</small></div></div></div>
+@if(Model.Institution.Status==ApprovalStatus.Approved) {
+<div class="row g-4 mb-4"><div class="col-xl-8"><section class="panel"><div class="panel-kicker">CREATE A SIGNED RECORD</div><h2>Issue a credential</h2><p class="text-muted">The holder must already have a ProofTrail account.</p><form asp-action="Issue" method="post"><div asp-validation-summary="All" class="text-danger" role="alert"></div><div class="row g-3">
+<div class="col-md-6"><label asp-for="Issue.HolderEmail" class="form-label"></label><input asp-for="Issue.HolderEmail" class="form-control" required placeholder="holder@example.com" /></div>
+<div class="col-md-6"><label asp-for="Issue.Title" class="form-label"></label><input asp-for="Issue.Title" class="form-control" required maxlength="160" placeholder="e.g. Bachelor of Software Engineering" /></div>
+<div class="col-md-6"><label asp-for="Issue.CredentialType" class="form-label">Credential type</label><select asp-for="Issue.CredentialType" class="form-select"><option>Degree</option><option>Transcript</option><option>Certificate</option><option>Course</option></select></div>
+<div class="col-md-6"><label asp-for="Issue.IssueDate" class="form-label">Issue date</label><input asp-for="Issue.IssueDate" type="date" class="form-control" required /></div>
+<div class="col-md-8"><label asp-for="Issue.Program" class="form-label">Program <span class="optional">optional</span></label><input asp-for="Issue.Program" class="form-control" maxlength="160" /></div>
+<div class="col-md-4"><label asp-for="Issue.Grade" class="form-label">Grade <span class="optional">optional</span></label><input asp-for="Issue.Grade" class="form-control" maxlength="40" /></div>
+</div><div class="form-footer"><small>Signed and recorded when you issue.</small><button class="btn btn-seal" type="submit">Sign &amp; issue credential ↗</button></div></form></section></div>
+<div class="col-xl-4"><section class="panel bulk-panel h-100"><span class="document-icon" aria-hidden="true">⇧</span><h2>Issue in bulk</h2><p>Bring an entire cohort on board with one CSV upload.</p><a asp-action="CsvTemplate" class="text-link">Download CSV template ↓</a><form asp-action="Bulk" method="post" enctype="multipart/form-data" class="mt-4"><label for="bulk-file" class="upload-label">Choose your CSV file</label><input id="bulk-file" type="file" name="file" class="form-control" accept=".csv" required /><p class="small text-muted mt-2">UTF-8 · Up to 2 MB · Maximum 500 records</p><button class="btn btn-outline-secondary w-100" type="submit">Validate &amp; issue</button></form><p class="privacy-note">Every row is validated first. If a row fails, nothing is issued.</p></section></div></div>
+} else {<div class="alert alert-info">@(Model.Institution.Status==ApprovalStatus.Pending?"Your institution is awaiting approval. You can issue credentials once approved.":"This application was rejected. Credential issuing is unavailable.")</div>}
+<section class="panel"><div class="table-heading"><div><p class="panel-kicker">YOUR RECORDS</p><h2>Issued credentials</h2></div><form method="get" class="search-form"><label class="visually-hidden" for="credential-search">Search holder or title</label><input id="credential-search" name="search" value="@Model.Search" class="form-control" placeholder="Search holder or title…" /><button class="btn btn-outline-secondary">Search</button></form></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Credential / reference</th><th>Holder</th><th>Issued</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@foreach(var c in Model.Credentials) {<tr><td><strong>@c.Title</strong><small class="d-block text-muted">@c.CredentialType · @c.DisplayId</small></td><td>@c.HolderName</td><td class="text-nowrap">@c.IssuedAt.ToString("dd MMM yyyy")</td><td><span class="status-pill @(c.Status==1?"status-rejected":"status-approved")">@(c.Status==1?"Revoked":"Active")</span>@if(c.Status==1){<small class="d-block mt-1">@c.RevokedReason</small>}</td><td>
+@if(!string.IsNullOrEmpty(c.PublicToken)){<div class="table-actions"><a asp-controller="Certificates" asp-action="Download" asp-route-token="@c.PublicToken" class="btn btn-sm btn-outline-secondary">PDF</a><button type="button" class="btn btn-sm btn-outline-secondary" data-copy-link="@Url.Action("Index","Verify",new{id=c.PublicToken})">Copy link</button><a asp-controller="Verify" asp-action="Index" asp-route-id="@c.PublicToken" class="text-link">Verify ↗</a>@if(c.Status==0){<button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#revokeModal" data-revoke-token="@c.PublicToken" data-revoke-title="@c.Title">Revoke</button>}</div>}
+</td></tr>}
+@if(Model.Credentials.Count==0){<tr><td colspan="5"><div class="empty-state compact"><h3>No credentials found</h3><p>Issue your first credential above, or try a different search.</p></div></td></tr>}
+</tbody></table></div><div class="pagination-bar"><span>Page @Model.Page · @Model.Total records</span><div>@if(Model.Page>1){<a asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page-1)" class="btn btn-sm btn-outline-secondary">Previous</a>} @if(Model.Page*20<Model.Total){<a asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page+1)" class="btn btn-sm btn-outline-secondary">Next</a>}</div></div></section>
+<div class="modal fade" id="revokeModal" tabindex="-1" aria-labelledby="revokeTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form asp-action="Revoke" method="post"><div class="modal-header"><h2 class="modal-title fs-5" id="revokeTitle">Revoke credential</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><p id="revoke-description"></p><p>This action is permanent. The holder will be notified.</p><input type="hidden" name="token" id="revoke-token" /><label for="revoke-reason" class="form-label">Public reason for revocation. Do not include private information.</label><textarea id="revoke-reason" name="reason" class="form-control" maxlength="300" rows="3" required></textarea></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" type="submit">Permanently revoke</button></div></form></div></div></div>

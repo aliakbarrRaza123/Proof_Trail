@@ -10,7 +10,7 @@ using ProofTrail.Models;
 using ProofTrail.Services;
 namespace ProofTrail.Areas.Identity.Pages.Account;
 [AllowAnonymous]
-public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase database, IInstitutionRepository institutions, INotificationService notifications, IDashboardCountsService countsCache) : PageModel
+public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase database, IInstitutionRepository institutions, INotificationService notifications, IDashboardCountsService countsCache, IAuditLogger audit) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
     public class InputModel {
@@ -51,10 +51,15 @@ public class RegisterModel(UserManager<ApplicationUser> users, SqlDatabase datab
         if (!result.Succeeded) { foreach (var e in result.Errors) ModelState.AddModelError("", e.Description); return Page(); }
         var roleResult = await users.AddToRoleAsync(user, Input.Role);
         if (!roleResult.Succeeded) { foreach (var e in roleResult.Errors) ModelState.AddModelError("", e.Description); return Page(); }
-        if (Input.Role == Roles.Issuer) await institutions.AddAsync(new() { Name = user.FullName, RegistrationNumber = Input.RegistrationNumber!, OfficialWebsite = Input.OfficialWebsite, UserId = user.Id });
+        if (Input.Role == Roles.Issuer) {
+            var institution=new Institution { Name=user.FullName,RegistrationNumber=Input.RegistrationNumber!,OfficialWebsite=Input.OfficialWebsite,UserId=user.Id };
+            await institutions.AddAsync(institution);
+            await audit.WriteAsync("InstitutionRegistered","Institution",institution.Id.ToString(),actorEmail:email,actorId:user.Id,role:Input.Role);
+        }
         var recipients = Input.Role == Roles.Issuer
             ? await notifications.QueueForAdminsAsync(user.FullName) : new List<string>();
-        await database.CommitAsync();
+        await audit.WriteAsync("Registered","User",user.Id,actorEmail:email,actorId:user.Id,role:Input.Role);
+            await database.CommitAsync();
         countsCache.Invalidate();
         await notifications.PublishAsync(recipients);
         TempData["Success"] = Input.Role == Roles.Issuer ? "Institution account created. Log in to view your saved institution details." : "Account created. You can now log in.";

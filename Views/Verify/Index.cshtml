@@ -1,31 +1,12 @@
 @model VerifyCredentialViewModel
 @{ ViewData["Title"] = "Verify a credential"; }
-<div class="container py-5">
-<div class="narrow">
-    <partial name="_BackLink" />
-    <h2>Verify a credential</h2>
-    <p>Enter a credential ID to look up its issuance record. No login needed.</p>
-    <div class="panel">
-        <form id="credential-lookup" method="get" asp-action="Index" asp-route-id=""
-              data-lookup-url="@Url.Action("Lookup", "Verify", new { id = "" })">
-            <label class="form-label" for="id">Credential ID</label>
-            <div class="row g-2">
-                <div class="col-sm-9">
-                    <input id="id" name="id" class="form-control" value="@Model.Id" maxlength="36" required />
-                </div>
-                <div class="col-sm-3">
-                    <button class="btn btn-seal w-100" type="submit">Verify</button>
-                </div>
-            </div>
-        </form>
-        <div id="credential-result" aria-live="polite">
-            <partial name="_LookupResult" model="Model" />
-        </div>
-    </div>
-</div>
-</div>
-
-@section Scripts {
-    <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script>
-    <script src="~/js/credential-lookup.js" asp-append-version="true"></script>
-}
+<div class="container section-space"><div class="verification-shell">
+<div><p class="eyebrow">Public verification</p><h1>Proof you can<br /><span class="text-accent">check for yourself.</span></h1><p class="lead-copy">Check a credential’s digital signature, ledger link and current status. No account required.</p><div class="verify-explainer"><span class="check-circle">✓</span><p>Use the public reference or follow the QR link on a ProofTrail certificate.</p></div><div class="verify-explainer"><span class="check-circle">✓</span><p>Personal contact information and internal database identifiers stay private.</p></div></div>
+<div class="panel verification-panel"><div class="panel-kicker">CREDENTIAL CHECK</div><h2>Verify a record</h2><p class="text-muted">Enter the reference exactly as it appears on your certificate.</p>
+<form id="credential-lookup" method="get" asp-action="Index" asp-route-id="" data-lookup-url="@Url.Action("Lookup","Verify",new{id=""})">
+<label class="form-label" for="id">Public verification reference</label><input id="id" name="id" class="form-control reference-input" value="@Model.Id" maxlength="64" minlength="64" pattern="[a-f0-9]{64}" autocomplete="off" spellcheck="false" required placeholder="64-character verification reference" />
+<button class="btn btn-seal w-100 mt-3" type="submit">Check credential <span aria-hidden="true">↗</span></button></form>
+<div id="credential-result" aria-live="polite"><partial name="_LookupResult" model="Model" /></div>
+<p class="privacy-note">Verification reflects the record’s current status. Save or share the link to check again later.</p></div>
+</div></div>
+@section Scripts { <script src="~/lib/jquery/jquery.min.js" asp-append-version="true"></script><script src="~/js/credential-lookup.js" asp-append-version="true"></script> }

@@ -1,0 +1,16 @@
+@model Dictionary<string,string[]>
+@using ProofTrail.Security
+@{Layout="_DashboardLayout";ViewData["Title"]="Role permissions";}
+<h1>Role permissions</h1>
+<p>Changes apply on the next request. Each role lists the actions its workspace supports.</p>
+<div class="row g-3">
+@foreach(var (role,values) in Model){
+<div class="col-lg-4"><form class="panel" asp-action="Save" method="post">
+<h2>@role</h2><input name="role" type="hidden" value="@role"/>
+@foreach(var name in Permissions.Defaults[role]){
+<label class="d-block mb-3"><input type="checkbox" name="values" value="@name" checked="@values.Contains(name)" /> @name</label>
+}
+<button class="btn btn-seal">Save @role</button>
+</form></div>
+}
+</div>

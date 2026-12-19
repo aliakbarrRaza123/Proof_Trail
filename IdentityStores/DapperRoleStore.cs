@@ -1,9 +1,10 @@
+using System.Security.Claims;
 using Dapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using ProofTrail.Data;
 namespace ProofTrail.IdentityStores;
-public sealed class DapperRoleStore(SqlDatabase database) : IRoleStore<IdentityRole>
+public sealed class DapperRoleStore(SqlDatabase database) : IRoleClaimStore<IdentityRole>
 {
     public void Dispose() { }
     private CommandDefinition Command(string sql, object? args, CancellationToken ct) =>
@@ -57,4 +58,14 @@ public sealed class DapperRoleStore(SqlDatabase database) : IRoleStore<IdentityR
     public Task SetRoleNameAsync(IdentityRole role, string? value, CancellationToken ct) { ct.ThrowIfCancellationRequested(); role.Name=value; return Task.CompletedTask; }
     public Task<string?> GetNormalizedRoleNameAsync(IdentityRole role, CancellationToken ct) { ct.ThrowIfCancellationRequested(); return Task.FromResult(role.NormalizedName); }
     public Task SetNormalizedRoleNameAsync(IdentityRole role, string? value, CancellationToken ct) { ct.ThrowIfCancellationRequested(); role.NormalizedName=value; return Task.CompletedTask; }
+    public async Task<IList<Claim>> GetClaimsAsync(IdentityRole role,CancellationToken ct=default) =>
+        (await (await database.OpenAsync(ct)).QueryAsync<(string Type,string Value)>(Command(
+            "SELECT ClaimType,ClaimValue FROM dbo.AspNetRoleClaims WHERE RoleId=@Id",role,ct)))
+            .Select(x=>new Claim(x.Type,x.Value)).ToList();
+    public async Task AddClaimAsync(IdentityRole role,Claim claim,CancellationToken ct=default) =>
+        await (await database.OpenAsync(ct)).ExecuteAsync(Command(
+            "INSERT dbo.AspNetRoleClaims(RoleId,ClaimType,ClaimValue) VALUES(@Id,@Type,@Value)",new{role.Id,claim.Type,claim.Value},ct));
+    public async Task RemoveClaimAsync(IdentityRole role,Claim claim,CancellationToken ct=default) =>
+        await (await database.OpenAsync(ct)).ExecuteAsync(Command(
+            "DELETE dbo.AspNetRoleClaims WHERE RoleId=@Id AND ClaimType=@Type AND ClaimValue=@Value",new{role.Id,claim.Type,claim.Value},ct));
 }

@@ -11,7 +11,7 @@ public class UserRepository(SqlDatabase database) : IUserRepository
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         var connection = await database.OpenAsync();
         var users = await connection.QueryAsync<AdminUserRow>("""
-            SELECT u.FullName, u.Email, u.CreatedAt, roles.RoleNames
+            SELECT u.Id, u.LockoutEnd, u.FullName, u.Email, u.CreatedAt, roles.RoleNames
             FROM dbo.AspNetUsers u
             OUTER APPLY (
                 SELECT STRING_AGG(r.Name, ', ') WITHIN GROUP (ORDER BY r.Name) AS RoleNames

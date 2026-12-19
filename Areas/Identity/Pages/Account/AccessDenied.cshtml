@@ -1,4 +1,4 @@
 @page
 @{ ViewData["Title"] = "Access denied"; Response.StatusCode = 403; }
 <div class="container py-5"><partial name="_BackLink" />
-    <h2>Access denied</h2><p>Your account does not have access to this page.</p><a asp-area="" asp-controller="Home" asp-action="Dashboard" class="btn btn-seal">My dashboard</a></div>
+    <h2>Access denied</h2><p>Your account does not have access to this page. Issuing and revoking credentials require Admin approval of your institution.</p><a asp-area="" asp-controller="Home" asp-action="Dashboard" class="btn btn-seal">My dashboard</a></div>

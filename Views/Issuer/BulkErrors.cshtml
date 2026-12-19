@@ -1,0 +1,4 @@
+@model List<BulkError>
+@{ ViewData["Title"]="Review your import"; }
+<div class="page-heading"><div><p class="eyebrow">Import validation</p><h1>A few details need attention.</h1><p>No credentials were issued. Correct these rows and upload the file again.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Back to workspace</a></div>
+<div class="panel"><table class="table"><thead><tr><th>CSV row</th><th>What to fix</th></tr></thead><tbody>@foreach(var e in Model){<tr><td>@(e.Line==0?"File":e.Line.ToString())</td><td>@e.Reason</td></tr>}</tbody></table></div>

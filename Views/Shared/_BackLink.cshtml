@@ -14,7 +14,6 @@
         ("Profile", _, _) => (Url.Action("Dashboard", "Home", new { area = "" }), "Back to dashboard"),
         ("Verify", _, _) when signedIn && credentialId is not null =>
             (Url.Action("Dashboard", "Home", new { area = "" }), "Back to dashboard"),
-        (_, _, "/Account/SetupAdmin") => (Url.Page("/Account/Login", new { area = "Identity" }), "Back to login"),
         (_, _, "/Account/AccessDenied") when signedIn =>
             (Url.Action("Dashboard", "Home", new { area = "" }), "Back to dashboard"),
         _ => (Url.Action("Index", "Home", new { area = "" }), "Back to home")

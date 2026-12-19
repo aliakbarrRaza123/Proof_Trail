@@ -1,36 +1,25 @@
-@{ ViewData["Title"] = "Home"; }
-<section class="hero">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-md-7">
-                <h1>Degrees and certificates that prove themselves.</h1>
-                <p class="mt-3">
-                    Approved institutions issue credentials to registered holders.
-                    Employers can look up the issuance record using its credential ID.
-                </p>
-                <a asp-controller="Verify" asp-action="Index" class="btn btn-seal btn-lg me-2 mt-2">Verify a credential</a>
-                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg mt-2">Create an account</a>
-            </div>
-        </div>
-    </div>
+@{ ViewData["Title"] = "Credentials, with confidence"; }
+<section class="landing-hero">
+<div class="container"><div class="row align-items-center g-5">
+<div class="col-lg-7">
+<div class="eyebrow"><span class="live-dot"></span> A better way to prove achievement</div>
+<h1>Great achievements.<br /><span>Verifiable proof.</span></h1>
+<p class="hero-description">Give every qualification a trusted digital home. Issue signed credentials, share them with confidence, and verify their integrity in one place.</p>
+<div class="hero-actions"><a asp-controller="Verify" asp-action="Index" class="btn btn-seal btn-lg">Verify a credential <span aria-hidden="true">↗</span></a><a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-secondary btn-lg">Get started</a></div>
+<div class="hero-assurance"><span>Digitally signed</span><span>Tamper-evident records</span><span>Instant verification</span></div>
+</div>
+<div class="col-lg-5"><div class="hero-art" aria-label="Illustration of a digital credential">
+<div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+<div class="sample-certificate"><div class="d-flex justify-content-between"><span class="brand-mark">P<span>•</span></span><span class="sample-tag">ILLUSTRATIVE CERTIFICATE</span></div><div class="certificate-rule"></div><p class="eyebrow">Recognising achievement</p><h2>Your next<br />milestone.</h2><p>A qualification worth sharing.<br />A record built to be checked.</p><div class="sample-lines"><i></i><i></i></div><div class="sample-bottom"><span class="seal-icon">✓</span><div><strong>Proof that travels with you</strong><small>Signed · Shared · Verified</small></div></div></div>
+<div class="floating-note"><span class="check-circle">✓</span><div><strong>Trust, built into every record</strong><small>Cryptographic integrity verification</small></div></div>
+</div></div>
+</div></div>
 </section>
-
-<section class="container py-5">
-    <h2 class="mb-4">How it works</h2>
-    <div class="row g-4">
-        <div class="col-md-3"><div class="step"><h5>Approve</h5><p>An Admin reviews the institution's registration.</p></div></div>
-        <div class="col-md-3"><div class="step"><h5>Issue</h5><p>The institution issues a credential to the holder's registered email.</p></div></div>
-        <div class="col-md-3"><div class="step"><h5>Share</h5><p>The holder finds the credential ID on their dashboard.</p></div></div>
-        <div class="col-md-3"><div class="step"><h5>Look up</h5><p>Anyone with the credential ID can view its issuance record.</p></div></div>
-    </div>
-</section>
-
-<section class="container pb-5">
-    <h2 class="mb-4">Who uses ProofTrail</h2>
-    <div class="row g-3">
-        <div class="col-md-3"><div class="panel h-100"><h5>Admin</h5><p class="mb-0">Reviews institution registrations.</p></div></div>
-        <div class="col-md-3"><div class="panel h-100"><h5>Issuer</h5><p class="mb-0">Issues credentials to registered holders.</p></div></div>
-        <div class="col-md-3"><div class="panel h-100"><h5>Holder</h5><p class="mb-0">Views their own credentials and shares IDs.</p></div></div>
-        <div class="col-md-3"><div class="panel h-100"><h5>Verifier</h5><p class="mb-0">Checks credentials without an account.</p></div></div>
-    </div>
-</section>
+<section class="trust-strip"><div class="container"><span>ONE CONNECTED CREDENTIAL JOURNEY</span><strong>Institutions</strong><b aria-hidden="true">→</b><strong>Holders</strong><b aria-hidden="true">→</b><strong>Verifiers</strong></div></section>
+<section class="container section-space"><div class="section-heading"><div><p class="eyebrow">From achievement to assurance</p><h2>Simple to share.<br />Built to stand up to scrutiny.</h2></div><p>One consistent process, from an institution’s approval to a credential’s public verification.</p></div>
+<div class="row g-4">
+@foreach (var step in new[] { ("01", "Approve the institution", "An administrator reviews the institution before it can issue credentials."), ("02", "Sign the achievement", "Credentials are digitally signed and recorded in a tamper-evident ledger."), ("03", "Share the proof", "Holders download a certificate and share its public verification link or QR."), ("04", "Check with confidence", "Verify the signature, record integrity and current revocation status.") }) {
+<div class="col-md-6 col-xl-3"><article class="journey-card"><span class="step-number">@step.Item1</span><h3>@step.Item2</h3><p>@step.Item3</p></article></div>
+}
+</div></section>
+<section class="container pb-5"><div class="feature-banner"><div><p class="eyebrow">Made for every side of the story</p><h2>Your credentials.<br />A clearer chain of trust.</h2><p>Institutions issue. Holders share. Anyone can verify.</p></div><a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">Create your account ↗</a></div></section>

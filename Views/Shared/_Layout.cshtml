@@ -12,8 +12,9 @@
 <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
 </head><body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <nav class="navbar navbar-expand-md" data-bs-theme="dark"><div class="container">
-<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ProofTrail</a>
+<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-symbol" aria-hidden="true">P<span>•</span></span> ProofTrail<span class="brand-sub"> / CREDENTIALS</span></a>
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
 <div class="collapse navbar-collapse" id="mainNav"><ul class="navbar-nav ms-auto align-items-md-center">
 <li class="nav-item"><a class="nav-link@(onHome ? " active" : "")" aria-current="@(onHome ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
@@ -38,11 +39,12 @@
 @if (signedIn) {
 <form id="notification-antiforgery" hidden>@Html.AntiForgeryToken()</form>
 }
-<div class="page-body">
+<main class="page-body" id="main-content">
 @RenderBody()
-</div>
-<footer class="container text-center">ProofTrail - Digital Credential and Skill Verification Platform.</footer>
+</main>
+<footer class="container app-footer"><strong>ProofTrail<span class="text-accent">.</span></strong><span>Achievement deserves verifiable proof.</span><a asp-controller="Verify" asp-action="Index" asp-area="">Verify a credential ↗</a></footer>
 <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="~/js/workspace.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @if (signedIn) {
 <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>

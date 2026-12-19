@@ -25,6 +25,11 @@
 <a class="side-link@(On(ctl == "Admin" && act == "Users"))" aria-current="@(ctl == "Admin" && act == "Users" ? "page" : null)" asp-area="" asp-controller="Admin" asp-action="Users">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.4c2 .7 3.5 2.4 3.5 5.6"/></svg>
     <span>Users</span></a>
+<div class="side-label mt-3">Trust &amp; oversight</div>
+<a class="side-link@(On(ctl == "Admin" && act == "Credentials"))" asp-controller="Admin" asp-action="Credentials">▤ <span>Credential registry</span></a>
+<a class="side-link@(On(ctl == "Admin" && act == "Ledger"))" asp-controller="Admin" asp-action="Ledger">◇ <span>Ledger integrity</span></a>
+<a class="side-link@(On(ctl == "Admin" && act == "Logs"))" asp-controller="Admin" asp-action="Logs">≡ <span>Security activity</span></a>
+<a class="side-link" asp-controller="Permissions" asp-action="Index">Role permissions</a>
 } else if (User.IsInRole("Issuer")) {
 <a class="side-link@(On(ctl == "Issuer"))" aria-current="@(ctl == "Issuer" ? "page" : null)" asp-area="" asp-controller="Issuer" asp-action="Index">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>

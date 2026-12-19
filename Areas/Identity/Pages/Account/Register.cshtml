@@ -1,8 +1,8 @@
 @page
 @model ProofTrail.Areas.Identity.Pages.Account.RegisterModel
 @{ ViewData["Title"] = "Sign up"; }
-<div class="auth-wrap"><div class="panel"><partial name="_BackLink" />
-    <h3 class="mb-3">Create an account</h3>
+<div class="auth-wrap"><div class="panel"><partial name="_BackLink" /><p class="eyebrow mt-4">PROOFTRAIL ACCOUNT</p>
+    <h1 class="auth-heading">Start your next chapter.</h1><p class="text-muted mb-4">Create an account to issue, receive and share verifiable credentials.</p>
 <form method="post">
 <div asp-validation-summary="All" class="text-danger" role="alert"></div>
 <div class="mb-3"><label asp-for="Input.Role" class="form-label">I am a</label><select asp-for="Input.Role" class="form-select" id="account-role"><option value="Holder">Student / Graduate (Holder)</option><option value="Issuer">Institution (Issuer)</option></select></div>
